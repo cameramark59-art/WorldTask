@@ -674,7 +674,7 @@ def admin_dashboard():
 
         users = conn.execute("""
             SELECT id, username, email,
-                   COALESCE(full_name, fullname, name, username) AS display_name,
+                   COALESCE(full_name, username) AS display_name,
                    deposit_balance, withdrawal_balance, created_at
             FROM users
             ORDER BY id DESC
