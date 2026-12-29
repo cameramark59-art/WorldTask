@@ -172,17 +172,15 @@ def register():
 
                 user = conn.execute("""
                     INSERT INTO users
-                    (name, username, email, password, phone, full_name,
+                    (full_name, username, email, phone,
                      referral_code, referred_by, password_hash)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
                     RETURNING id
                 """, (
                     full_name,
                     username,
                     email,
-                    hashed_password,
                     phone,
-                    full_name,
                     code,
                     referrer["id"] if referrer else None,
                     hashed_password
