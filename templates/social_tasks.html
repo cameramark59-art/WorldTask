@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Social Tasks | WORLDTASK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif;padding:20px 15px 45px}
+.container{max-width:650px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top a{color:white;text-decoration:none}
+h1{font-size:28px;margin:25px 0 8px}
+.subtitle{color:#999;font-size:14px;line-height:1.6}
+.create{display:block;text-align:center;text-decoration:none;background:linear-gradient(135deg,#ed202b,#a90c16);color:white;padding:16px;border-radius:12px;font-weight:800;margin:22px 0}
+.task{background:#151515;border:1px solid #292929;border-radius:16px;padding:18px;margin:14px 0}
+.task-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.task h3{margin:0;font-size:17px}
+.badge{background:#281317;color:#ff858d;padding:7px 10px;border-radius:20px;font-size:10px;font-weight:bold}
+.reward{color:#ff626a;font-size:24px;font-weight:800;margin:16px 0 5px}
+.muted{color:#999;font-size:12px;line-height:1.6}
+.task a.link{display:block;color:#ff777f;overflow-wrap:anywhere;font-size:13px;margin:12px 0}
+.instructions{background:#0b0b0b;border-radius:10px;padding:12px;color:#ccc;font-size:13px;line-height:1.6;margin-top:12px}
+.empty{text-align:center;background:#151515;padding:35px 20px;border-radius:16px;color:#999;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="top">
+<a href="{{ url_for('dashboard') }}">← Dashboard</a>
+<a href="{{ url_for('create_task') }}">＋ Create Task</a>
+</div>
+
+<h1>Social Tasks</h1>
+<p class="subtitle">Explore active tasks published by WORLDTASK members.</p>
+
+<a class="create" href="{{ url_for('create_task') }}">＋ CREATE YOUR TASK</a>
+
+{% for task in tasks %}
+<div class="task">
+<div class="task-head">
+<h3>{{ task.platform or task.plan or 'Social Media' }} — {{ task.title }}</h3>
+<span class="badge">ACTIVE</span>
+</div>
+<div class="reward">₦{{ "{:,.2f}".format(task.reward or 0) }} <span class="muted">per person</span></div>
+<p class="muted">Published by {{ task.username or 'WORLDTASK member' }}</p>
+<p class="muted">Available slots: {{ (task.quantity or 0) - (task.completed_count or 0) }}</p>
+<a class="link" href="{{ task.task_link }}" target="_blank" rel="noopener noreferrer">{{ task.task_link }}</a>
+{% if task.instructions %}
+<div class="instructions">{{ task.instructions }}</div>
+{% endif %}
+</div>
+{% else %}
+<div class="empty">
+<h3>No active tasks yet</h3>
+<p>Be the first to publish a task and reach more people.</p>
+</div>
+{% endfor %}
+</div>
+</body>
+</html>

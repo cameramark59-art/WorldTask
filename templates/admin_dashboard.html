@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>WORLDTASK Admin Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif;padding:18px 14px 45px}
+.container{max-width:1100px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 25px}
+.logo{font-size:22px;font-weight:900;letter-spacing:1px}
+.logo span{color:#ed202b}
+.logout{background:#291317;color:#ff9da4;padding:11px 14px;border-radius:9px;text-decoration:none;font-size:12px}
+h1{font-size:28px;margin:10px 0}
+.sub{color:#999;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.stat,.panel{background:#151515;border:1px solid #292929;border-radius:15px;padding:17px}
+.stat small{color:#999;font-size:11px}
+.stat strong{display:block;font-size:27px;margin-top:9px;color:#ff626a}
+.panel{margin:18px 0;overflow:hidden}
+.panel h2{font-size:19px;margin:0 0 17px}
+.flash{padding:12px;border-radius:9px;margin:12px 0;background:#102719;color:#a7f5bf;font-size:13px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #292929;font-size:12px;vertical-align:middle}
+th{color:#ff747c;font-size:10px;text-transform:uppercase}
+.table-wrap{overflow-x:auto}
+.muted{color:#999}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+button,.btn{border:0;border-radius:7px;padding:9px 11px;font-size:11px;font-weight:bold;text-decoration:none;cursor:pointer}
+.approve{background:#14552e;color:#b5ffd0}
+.reject{background:#541a20;color:#ffb7bd}
+.close{background:#343434;color:#ddd}
+label{display:block;color:#ccc;font-size:12px;margin:15px 0 7px}
+input,select,textarea{width:100%;padding:13px;border-radius:9px;background:#090909;border:1px solid #383838;color:white;font-size:14px}
+textarea{min-height:75px}
+.publish{width:100%;margin-top:18px;padding:15px;background:linear-gradient(135deg,#ed202b,#a90c16);color:white;font-weight:900}
+.empty{color:#888;text-align:center;padding:20px}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:24px}.stat strong{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div class="logo">WORLD<span>TASK</span> <span style="font-size:10px;color:#999">ADMIN</span></div>
+<a class="logout" href="{{ url_for('admin_logout') }}">LOG OUT ↗</a>
+</header>
+
+<h1>Admin Dashboard</h1>
+<p class="sub">Manage deposits, withdrawals, users and social tasks.</p>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category,message in messages %}
+<div class="flash">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+
+<section class="stats">
+<div class="stat"><small>REGISTERED USERS</small><strong>{{ stats.users }}</strong></div>
+<div class="stat"><small>PENDING DEPOSITS</small><strong>{{ stats.deposits }}</strong></div>
+<div class="stat"><small>PENDING WITHDRAWALS</small><strong>{{ stats.withdrawals }}</strong></div>
+<div class="stat"><small>ACTIVE TASKS</small><strong>{{ stats.tasks }}</strong></div>
+</section>
+
+<section class="panel">
+<h2>Deposit Requests</h2>
+<div class="table-wrap">
+<table>
+<tr><th>User</th><th>Amount</th><th>Sender Name</th><th>Date</th><th>Action</th></tr>
+{% for d in deposits %}
+<tr>
+<td>{{ d.username or 'Unknown' }}<br><span class="muted">{{ d.email or '' }}</span></td>
+<td>₦{{ "{:,.2f}".format(d.amount or 0) }}</td>
+<td>{{ d.sender_name }}</td>
+<td>{{ d.created_at }}</td>
+<td><div class="actions">
+<form method="POST" action="{{ url_for('admin_review',kind='deposit',request_id=d.id,action='approve') }}"><button class="approve">APPROVE</button></form>
+<form method="POST" action="{{ url_for('admin_review',kind='deposit',request_id=d.id,action='reject') }}"><button class="reject">REJECT</button></form>
+</div></td>
+</tr>
+{% else %}
+<tr><td colspan="5" class="empty">No pending deposits.</td></tr>
+{% endfor %}
+</table>
+</div>
+</section>
+
+<section class="panel">
+<h2>Withdrawal Requests</h2>
+<div class="table-wrap">
+<table>
+<tr><th>User</th><th>Amount</th><th>Bank</th><th>Account Name</th><th>Account Number</th><th>Action</th></tr>
+{% for w in withdrawals %}
+<tr>
+<td>{{ w.username or 'Unknown' }}</td>
+<td>₦{{ "{:,.2f}".format(w.amount or 0) }}</td>
+<td>{{ w.bank_name or w.method or '' }}</td>
+<td>{{ w.account_name }}</td>
+<td>{{ w.account_number }}</td>
+<td><div class="actions">
+<form method="POST" action="{{ url_for('admin_review',kind='withdrawal',request_id=w.id,action='approve') }}"><button class="approve">APPROVE</button></form>
+<form method="POST" action="{{ url_for('admin_review',kind='withdrawal',request_id=w.id,action='reject') }}"><button class="reject">REJECT</button></form>
+<form method="POST" action="{{ url_for('admin_review',kind='withdrawal',request_id=w.id,action='close') }}"><button class="close">CLOSE</button></form>
+</div></td>
+</tr>
+{% else %}
+<tr><td colspan="6" class="empty">No pending withdrawals.</td></tr>
+{% endfor %}
+</table>
+</div>
+</section>
+
+<section class="panel">
+<h2>Create Free Task</h2>
+<p class="sub">Admin-created tasks are published without charging any user wallet.</p>
+<form method="POST" action="{{ url_for('admin_create_task') }}">
+<label>Task Type</label>
+<select name="task_type" required>
+<option value="">Choose task</option>
+<option value="instagram_follow">Instagram Follow — ₦4 reward</option>
+<option value="instagram_like">Instagram Like — ₦5 reward</option>
+<option value="instagram_comment">Instagram Comment — ₦7 reward</option>
+<option value="tiktok_follow">TikTok Follow — ₦8 reward</option>
+<option value="tiktok_like">TikTok Like — ₦5 reward</option>
+<option value="tiktok_comment">TikTok Comment — ₦6 reward</option>
+<option value="whatsapp_join">WhatsApp Join Group — ₦10 reward</option>
+<option value="telegram_join">Telegram Join Group/Channel — ₦8 reward</option>
+<option value="youtube_subscribe">YouTube Subscribe — ₦10 reward</option>
+<option value="youtube_comment">YouTube Comment — ₦7 reward</option>
+</select>
+<label>Number of People</label>
+<input type="number" name="quantity" min="1" max="10000" required placeholder="e.g. 100">
+<label>Task Link</label>
+<input type="url" name="task_link" required placeholder="https://...">
+<label>Instructions</label>
+<textarea name="instructions" placeholder="Explain what participants should do"></textarea>
+<button class="publish" type="submit">PUBLISH FREE TASK →</button>
+</form>
+</section>
+
+<section class="panel">
+<h2>Registered Users</h2>
+<div class="table-wrap">
+<table>
+<tr><th>ID</th><th>Name</th><th>Username</th><th>Email</th><th>Deposit Balance</th><th>Withdrawal Balance</th><th>Joined</th></tr>
+{% for u in users %}
+<tr>
+<td>{{ u.id }}</td>
+<td>{{ u.display_name }}</td>
+<td>{{ u.username }}</td>
+<td>{{ u.email }}</td>
+<td>₦{{ "{:,.2f}".format(u.deposit_balance or 0) }}</td>
+<td>₦{{ "{:,.2f}".format(u.withdrawal_balance or 0) }}</td>
+<td>{{ u.created_at }}</td>
+</tr>
+{% else %}
+<tr><td colspan="7" class="empty">No users found.</td></tr>
+{% endfor %}
+</table>
+</div>
+</section>
+
+<section class="panel">
+<h2>Published Tasks</h2>
+<div class="table-wrap">
+<table>
+<tr><th>ID</th><th>Task</th><th>Platform</th><th>Reward</th><th>Quantity</th><th>Completed</th><th>Status</th></tr>
+{% for t in tasks %}
+<tr>
+<td>{{ t.id }}</td><td>{{ t.title }}</td><td>{{ t.platform or '' }}</td>
+<td>₦{{ "{:,.2f}".format(t.reward or 0) }}</td>
+<td>{{ t.quantity or 0 }}</td><td>{{ t.completed_count or 0 }}</td><td>{{ t.status }}</td>
+</tr>
+{% else %}
+<tr><td colspan="7" class="empty">No tasks found.</td></tr>
+{% endfor %}
+</table>
+</div>
+</section>
+</div>
+</body>
+</html>

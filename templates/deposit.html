@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deposit | WORLDTASK</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    background:#090909;
+    color:#fff;
+    font-family:Arial,sans-serif;
+    padding:20px 15px 40px;
+}
+.container{max-width:480px;margin:auto}
+.back{
+    display:inline-block;
+    color:white;
+    text-decoration:none;
+    margin:8px 0 25px;
+}
+h1{font-size:28px;margin:0 0 8px}
+.subtitle{color:#999;font-size:14px;margin-bottom:22px}
+.notice{
+    background:#271317;
+    border:1px solid #ed202b;
+    color:#ff9ca2;
+    border-radius:12px;
+    padding:15px;
+    text-align:center;
+    font-weight:800;
+    margin-bottom:20px;
+}
+.card{
+    background:#151515;
+    border:1px solid #292929;
+    border-radius:18px;
+    padding:22px;
+    margin-bottom:18px;
+}
+.steps{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:23px;
+}
+.step{
+    background:#292929;
+    color:#999;
+    border-radius:20px;
+    padding:9px 12px;
+    font-size:11px;
+}
+.step.active{background:#ed202b;color:white}
+label{
+    display:block;
+    margin:17px 0 8px;
+    font-size:13px;
+    color:#ddd;
+}
+input{
+    width:100%;
+    padding:15px;
+    border:1px solid #383838;
+    border-radius:11px;
+    background:#090909;
+    color:white;
+    font-size:16px;
+    outline:none;
+}
+input:focus{border-color:#ed202b}
+button{
+    width:100%;
+    padding:16px;
+    margin-top:22px;
+    border:0;
+    border-radius:12px;
+    background:linear-gradient(135deg,#ed202b,#a90c16);
+    color:white;
+    font-weight:800;
+    font-size:15px;
+}
+.account{
+    background:#0b0b0b;
+    border:1px solid #333;
+    border-radius:13px;
+    padding:17px;
+    margin-top:15px;
+}
+.account small{color:#999}
+.account h2{
+    color:#ff4c56;
+    font-size:25px;
+    margin:8px 0;
+}
+.detail{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:13px 0;
+    border-bottom:1px solid #292929;
+    font-size:14px;
+}
+.detail:last-child{border:0}
+.detail span:first-child{color:#999}
+.detail strong{text-align:right}
+.amount{
+    color:#ff626a;
+    font-size:24px;
+    font-weight:800;
+    margin:12px 0;
+}
+.success,.error{
+    padding:13px;
+    border-radius:10px;
+    margin-bottom:15px;
+    font-size:13px;
+}
+.success{background:#102719;color:#a7f5bf}
+.error{background:#301416;color:#ffb8bd}
+.warning{
+    color:#ffb6ba;
+    background:#291417;
+    padding:13px;
+    border-radius:10px;
+    font-size:12px;
+    line-height:1.6;
+    margin-top:17px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<a class="back" href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+
+<h1>Deposit Funds</h1>
+<p class="subtitle">Fund your WORLDTASK account securely.</p>
+
+<div class="notice">MINIMUM DEPOSIT: ₦1,000</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="{{ 'success' if category == 'success' else 'error' }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endwith %}
+
+<div class="card">
+
+<div class="steps">
+    <span class="step {{ 'active' if stage == 'amount' else '' }}">1. Amount</span>
+    <span class="step {{ 'active' if stage == 'payment' else '' }}">2. Payment</span>
+    <span class="step">3. Confirm</span>
+</div>
+
+{% if stage == 'amount' %}
+
+<h3>Enter Deposit Amount</h3>
+<p style="color:#999;font-size:13px">The minimum amount you can deposit is ₦1,000.</p>
+
+<form method="POST">
+    <input type="hidden" name="step" value="amount">
+
+    <label>Deposit Amount (₦)</label>
+    <input type="number" name="amount" min="1000" step="0.01"
+           placeholder="Enter amount" required>
+
+    <button type="submit">CONTINUE TO PAYMENT →</button>
+</form>
+
+{% elif stage == 'payment' %}
+
+<h3>Make Your Bank Transfer</h3>
+
+<p style="color:#999;font-size:13px">Transfer the exact amount displayed below.</p>
+
+<div class="amount">₦{{ "{:,.2f}".format(amount|float) }}</div>
+
+<div class="account">
+    <small>PAYMENT ACCOUNT</small>
+
+    <div class="detail">
+        <span>Bank</span>
+        <strong>OPay</strong>
+    </div>
+
+    <div class="detail">
+        <span>Account Number</span>
+        <strong>8140246710</strong>
+    </div>
+
+    <div class="detail">
+        <span>Account Name</span>
+        <strong>Ekemini Moses Akpan</strong>
+    </div>
+</div>
+
+<div class="warning">
+    Make sure you transfer to the account displayed above.
+    After completing your transfer, enter the sender's name used for the payment.
+</div>
+
+<form method="POST">
+    <input type="hidden" name="step" value="confirm">
+
+    <label>Sender's Name</label>
+    <input type="text" name="sender_name"
+           placeholder="Enter the name used to transfer"
+           maxlength="120" required>
+
+    <button type="submit">I HAVE MADE PAYMENT — CONFIRM</button>
+</form>
+
+{% endif %}
+
+</div>
+</div>
+</body>
+</html>

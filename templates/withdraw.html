@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Withdraw | WORLDTASK</title>
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    background:#090909;
+    color:#fff;
+    font-family:Arial,sans-serif;
+    min-height:100vh;
+    padding:20px 15px 40px;
+}
+.container{max-width:480px;margin:auto}
+.back{
+    display:inline-block;
+    color:#fff;
+    text-decoration:none;
+    margin:8px 0 25px;
+    font-size:14px;
+}
+.heading{font-size:27px;font-weight:800;margin:0 0 8px}
+.subtitle{color:#999;font-size:14px;margin-bottom:24px}
+.balance{
+    background:linear-gradient(135deg,#ed202b,#850b13);
+    border-radius:20px;
+    padding:23px;
+    margin-bottom:20px;
+    box-shadow:0 10px 30px #ed202b25;
+}
+.balance small{color:#ffe0e0}
+.balance h2{font-size:30px;margin:10px 0 0}
+.card{
+    background:#151515;
+    border:1px solid #292929;
+    border-radius:18px;
+    padding:21px;
+}
+label{display:block;font-size:13px;color:#ddd;margin:17px 0 8px}
+input{
+    width:100%;
+    padding:15px;
+    border-radius:11px;
+    border:1px solid #333;
+    background:#0b0b0b;
+    color:#fff;
+    font-size:15px;
+    outline:none;
+}
+input:focus{border-color:#ed202b}
+button{
+    width:100%;
+    border:0;
+    padding:16px;
+    border-radius:12px;
+    background:linear-gradient(135deg,#ed202b,#b90d18);
+    color:#fff;
+    font-size:16px;
+    font-weight:800;
+    margin-top:23px;
+}
+.notice{
+    background:#211719;
+    border:1px solid #713039;
+    color:#ffb9be;
+    padding:15px;
+    border-radius:12px;
+    font-size:13px;
+    line-height:1.6;
+    margin-bottom:18px;
+}
+.success{
+    background:#102719;
+    border:1px solid #237b43;
+    color:#a7f5bf;
+    padding:13px;
+    border-radius:10px;
+    margin-bottom:15px;
+    font-size:13px;
+}
+.error{
+    background:#301416;
+    border:1px solid #8c2930;
+    color:#ffb8bd;
+    padding:13px;
+    border-radius:10px;
+    margin-bottom:15px;
+    font-size:13px;
+}
+.locked{
+    text-align:center;
+    padding:25px 15px;
+}
+.locked h3{color:#ff5962}
+.progress{
+    background:#333;
+    height:9px;
+    border-radius:20px;
+    overflow:hidden;
+    margin:17px 0;
+}
+.progress span{
+    display:block;
+    height:100%;
+    background:#ed202b;
+    border-radius:20px;
+}
+.locked p{color:#aaa;line-height:1.6;font-size:14px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<a class="back" href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+
+<h1 class="heading">Withdraw Funds</h1>
+<p class="subtitle">Request a withdrawal from your earnings wallet.</p>
+<div style="background:#251215;border:1px solid #ed202b;color:#ff737b;padding:14px;border-radius:12px;margin-bottom:18px;font-weight:800;text-align:center;">MINIMUM WITHDRAWAL: ₦200</div>
+
+<div class="balance">
+    <small>Available withdrawal balance</small>
+    <h2>₦{{ "{:,.2f}".format(available_balance) }}</h2>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="{{ 'success' if category == 'success' else 'error' }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endwith %}
+
+{% if referrals < 3 %}
+<div class="card locked">
+    <h3>🔒 Withdrawal Locked</h3>
+    <p>You must invite at least 3 people who register using your referral link or username before you can withdraw.</p>
+
+    <h2>{{ referrals }}/3 referrals</h2>
+
+    <div class="progress">
+        <span style="width:{{ (referrals / 3 * 100)|int }}%"></span>
+    </div>
+
+    <p>You need {{ 3 - referrals }} more registered referral(s) to unlock withdrawals.</p>
+    <a href="{{ url_for('dashboard') }}" style="color:#ff5962">Return to Dashboard</a>
+</div>
+{% else %}
+<div class="notice">
+    <strong>Withdrawal requirements</strong><br>
+    • Minimum withdrawal: ₦200<br>
+    • Required referrals: 3 registered people<br>
+    • Requests are subject to administrator approval.<br>
+    • Pending requests reserve the requested amount.
+</div>
+
+<div class="card">
+    <form method="POST" action="{{ url_for('withdraw') }}">
+
+        <label>Withdrawal Amount (₦)</label>
+        <input type="number" name="amount" min="200" step="0.01"
+               placeholder="Enter amount (minimum ₦200)" required>
+
+        <label>Bank Name</label>
+        <input type="text" name="bank_name"
+               placeholder="Enter your bank name" required>
+
+        <label>Account Name</label>
+        <input type="text" name="account_name"
+               placeholder="Enter account holder's name" required>
+
+        <label>Account Number</label>
+        <input type="text" name="account_number"
+               inputmode="numeric" maxlength="10" minlength="10"
+               pattern="[0-9]{10}" placeholder="10-digit account number" required>
+
+        <button type="submit">SUBMIT WITHDRAWAL REQUEST</button>
+    </form>
+</div>
+{% endif %}
+
+</div>
+</body>
+</html>

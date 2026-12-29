@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>My Dashboard | WORLDTASK</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="wt-dashboard">
+
+<div class="container">
+    <nav class="navbar">
+        <a href="/" class="logo">WORLD<span>TASK</span></a>
+        <div class="nav-links">
+            <span class="account-status">● Account Active</span>
+            <a href="{{ url_for('logout') }}" class="btn logout-btn">Logout ↗</a>
+        </div>
+    </nav>
+
+    <main class="dashboard">
+
+        <section class="dash-welcome">
+            <div>
+                <span class="welcome-label">YOUR PERSONAL DASHBOARD</span>
+                <h1>Hello, {{ user.full_name or user.username }} 👋</h1>
+                <p>Welcome back! Ready to complete tasks and grow your earnings?</p>
+            </div>
+            <div class="welcome-mark">WT</div>
+        </section>
+
+        <section class="main-wallet">
+            <div class="wallet-top">
+                <div>
+                    <span class="wallet-label">TOTAL ACCOUNT BALANCE</span>
+                    <div class="wallet-amount">
+                        <span>₦</span>{{ "{:,.2f}".format(user.balance or 0) }}
+                    </div>
+                </div>
+                <div class="wallet-symbol">₦</div>
+            </div>
+            <div class="wallet-bottom">
+                <span>WORLDTASK WALLET</span>
+                <span>● SECURE ACCOUNT</span>
+            </div>
+        </section>
+
+        <div class="dash-section-heading">
+            <div>
+                <h2>Account Overview</h2>
+                <p>Your account at a glance</p>
+            </div>
+        </div>
+
+        <section class="stats premium-stats">
+            <div class="stat-card premium-stat">
+                <div class="stat-icon red-icon">₦</div>
+                <small>Deposit Balance</small>
+                <h2>₦{{ "{:,.2f}".format(user.deposit_balance or 0) }}</h2>
+                <span class="stat-caption">Available deposits</span>
+            </div>
+
+            <div class="stat-card premium-stat">
+                <div class="stat-icon green-icon">↗</div>
+                <small>Task Earnings</small>
+                <h2>₦{{ "{:,.2f}".format(user.task_balance or 0) }}</h2>
+                <span class="stat-caption">Your task rewards</span>
+            </div>
+
+            <div class="stat-card premium-stat">
+                <div class="stat-icon purple-icon">♧</div>
+                <small>My Referrals</small>
+                <h2>{{ referrals }} <span class="stat-target">/ 3</span></h2>
+                <span class="stat-caption">Referral target</span>
+            </div>
+
+            <div class="stat-card premium-stat">
+                <div class="stat-icon orange-icon">✓</div>
+                <small>Available Tasks</small>
+                <h2>{{ tasks }}</h2>
+                <span class="stat-caption">Tasks on the platform</span>
+            </div>
+        </section>
+
+        <section class="dash-section">
+            <div class="dash-section-heading">
+                <div>
+                    <h2>Quick Actions</h2>
+                    <p>Everything you need, in one place.</p>
+                </div>
+            </div>
+
+            <div class="dashboard-menu premium-menu">
+
+
+                <a href="{{ url_for('create_task') }}" class="menu-item premium-action">
+                    <div class="action-icon create-icon">✦</div>
+                    <div>
+                        <strong>Create Your Task</strong>
+                        <small>Promote your page and reach more people</small>
+                    </div>
+                    <span class="action-arrow">→</span>
+                </a>
+
+                <a href="#" class="menu-item premium-action">
+                    <div class="action-icon invite-icon">♧</div>
+                    <div>
+                        <strong>Invite & Earn</strong>
+                        <small>Invite friends and grow your rewards</small>
+                    </div>
+                    <span class="action-arrow">→</span>
+                </a>
+
+            </div>
+        </section>
+
+        <section class="dash-section transaction-section">
+            <div class="dash-section-heading">
+                <div>
+                    <h2>Recent Transactions</h2>
+                    <p>Your latest account activities</p>
+                </div>
+                <span class="history-badge">RECENT ACTIVITY</span>
+            </div>
+
+            <div class="transaction-box">
+                {% for transaction in transactions %}
+                <div class="transaction-row">
+                    <div class="transaction-icon">↗</div>
+                    <div class="transaction-info">
+                        <strong>{{ transaction.transaction_type|title }}</strong>
+                        <small>{{ transaction.created_at }}</small>
+                    </div>
+                    <div class="transaction-right">
+                        <strong>₦{{ "{:,.2f}".format(transaction.amount or 0) }}</strong>
+                        <small>{{ transaction.status|title }}</small>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-transactions">
+                    <div>📄</div>
+                    <strong>No transactions yet</strong>
+                    <p>Your account activities will appear here.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+    </main>
+</div>
+
+
+<nav class="fixed-bottom-nav">
+    <a href="{{ url_for('withdraw') }}" class="bottom-nav-item">
+        <span>💸</span>
+        <small>Withdraw</small>
+    </a>
+    <a href="{{ url_for('deposit') }}" class="bottom-nav-item">
+        <span>💳</span>
+        <small>Deposit</small>
+    </a>
+    <a href="{{ url_for('social_tasks') }}" class="bottom-nav-item active">
+        <span>📱</span>
+        <small>Social Tasks</small>
+    </a>
+</nav>
+
+<footer class="premium-footer">
+    <span>WORLDTASK</span>
+    <p>© 2026 WORLDTASK. All Rights Reserved.</p>
+    <small>COMPLETE TASKS. EARN REWARDS.</small>
+</footer>
+
+</body>
+</html>

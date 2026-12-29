@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WORLDTASK | Complete Tasks. Earn Rewards.</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="container">
+<nav class="navbar">
+    <a href="/" class="logo">WORLD<span>TASK</span></a>
+    <div class="nav-links">
+        <a href="#how">How It Works</a>
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('register') }}" class="btn">Join Now</a>
+    </div>
+</nav>
+</div>
+
+<section class="hero">
+<div class="container">
+    <div class="badge">WELCOME TO WORLDTASK</div>
+    <h1>COMPLETE TASKS.<br><span>EARN REWARDS.</span></h1>
+    <p>
+        Discover social media opportunities, complete tasks,
+        promote your business and earn rewards through WORLDTASK.
+        Your journey starts here.
+    </p>
+    <div class="hero-highlights">
+        <div class="highlight-item">
+            <span>₦200</span>
+            <small>MINIMUM WITHDRAWAL</small>
+        </div>
+        <div class="highlight-item">
+            <span>⚡ INSTANT</span>
+            <small>WITHDRAWAL PROCESSING</small>
+        </div>
+    </div>
+
+    <div class="hero-buttons">
+        <a href="{{ url_for('register') }}" class="btn">START EARNING →</a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline">LOGIN TO ACCOUNT</a>
+    </div>
+</div>
+</section>
+
+<section class="section" id="how">
+<div class="container">
+    <div class="section-title">
+        <h2>How WORLDTASK Works</h2>
+        <p>Three simple steps to get started.</p>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <div class="card-icon">01</div>
+            <h3>Create Your Account</h3>
+            <p>Register for free and get access to your personal dashboard.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">02</div>
+            <h3>Complete Social Tasks</h3>
+            <p>Discover available social media tasks and submit your work for verification.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">03</div>
+            <h3>Earn Rewards</h3>
+            <p>Get credited for approved tasks and track your earnings.</p>
+        </div>
+    </div>
+</div>
+</section>
+
+<section class="section">
+<div class="container">
+    <div class="section-title">
+        <h2>Why Choose WORLDTASK?</h2>
+        <p>A platform designed for task creators and task performers.</p>
+    </div>
+    <div class="cards">
+        <div class="card">
+            <div class="card-icon">✓</div>
+            <h3>Easy To Use</h3>
+            <p>A simple dashboard to manage your activities.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">₦</div>
+            <h3>Naira Wallet</h3>
+            <p>Track your deposits, earnings and withdrawal requests.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon">★</div>
+            <h3>Referral Program</h3>
+            <p>Invite friends and monitor your referral progress.</p>
+        </div>
+    </div>
+</div>
+</section>
+
+<footer>
+    © 2026 WORLDTASK. All Rights Reserved.
+</footer>
+
+</body>
+</html>

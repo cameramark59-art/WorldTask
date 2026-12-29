@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Create Task | WORLDTASK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif;padding:20px 15px 45px}
+.container{max-width:520px;margin:auto}
+.back{display:inline-block;color:#fff;text-decoration:none;margin:8px 0 24px}
+h1{font-size:29px;margin:0 0 8px}
+.subtitle{color:#999;font-size:14px;line-height:1.6}
+.card{background:#151515;border:1px solid #292929;border-radius:18px;padding:21px;margin-top:22px}
+.balance{background:#241216;border:1px solid #ed202b;border-radius:12px;padding:15px;margin-bottom:20px}
+.balance small{color:#aaa}
+.balance strong{display:block;color:#ff626a;font-size:23px;margin-top:6px}
+label{display:block;color:#ddd;font-size:13px;margin:18px 0 8px}
+select,input,textarea{width:100%;padding:15px;background:#090909;border:1px solid #383838;border-radius:11px;color:white;font-size:15px;outline:none}
+select:focus,input:focus,textarea:focus{border-color:#ed202b}
+textarea{min-height:90px;resize:vertical}
+.price-box{background:#0b0b0b;border:1px solid #333;border-radius:13px;padding:17px;margin-top:20px}
+.price-row{display:flex;justify-content:space-between;color:#aaa;font-size:13px;padding:7px 0}
+.price-row.total{border-top:1px solid #333;margin-top:9px;padding-top:15px;color:white;font-size:15px}
+.price-row.total strong{color:#ff626a;font-size:23px}
+button{width:100%;padding:17px;margin-top:22px;border:0;border-radius:12px;background:linear-gradient(135deg,#ed202b,#a90c16);color:white;font-weight:800;font-size:15px}
+.notice{background:#241216;color:#ffabb0;border-radius:10px;padding:13px;font-size:12px;line-height:1.6;margin-top:17px}
+.success,.error{padding:13px;border-radius:10px;margin:12px 0;font-size:13px}
+.success{background:#102719;color:#a7f5bf}
+.error{background:#301416;color:#ffb8bd}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+<h1>Create Your Task</h1>
+<p class="subtitle">Promote your social media page and reach more people.</p>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category,message in messages %}
+<div class="{{ 'success' if category == 'success' else 'error' }}">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+
+<div class="card">
+<div class="balance">
+<small>AVAILABLE DEPOSIT BALANCE</small>
+<strong>₦{{ "{:,.2f}".format(balance or 0) }}</strong>
+</div>
+
+<form method="POST">
+<label>Choose Platform and Task</label>
+<select name="task_type" id="taskType" required>
+<option value="">Select a task</option>
+<optgroup label="Instagram">
+<option value="instagram_follow">Instagram — Follow (₦4/person)</option>
+<option value="instagram_like">Instagram — Like (₦5/person)</option>
+<option value="instagram_comment">Instagram — Comment (₦7/person)</option>
+</optgroup>
+<optgroup label="TikTok">
+<option value="tiktok_follow">TikTok — Follow (₦8/person)</option>
+<option value="tiktok_like">TikTok — Like (₦5/person)</option>
+<option value="tiktok_comment">TikTok — Comment (₦6/person)</option>
+</optgroup>
+<optgroup label="WhatsApp">
+<option value="whatsapp_join">WhatsApp — Join Group (₦10/person)</option>
+</optgroup>
+<optgroup label="Telegram">
+<option value="telegram_join">Telegram — Join Group/Channel (₦8/person)</option>
+</optgroup>
+<optgroup label="YouTube">
+<option value="youtube_subscribe">YouTube — Subscribe (₦10/person)</option>
+<option value="youtube_comment">YouTube — Comment (₦7/person)</option>
+</optgroup>
+</select>
+
+<label>Number of People</label>
+<input type="number" name="quantity" id="quantity" min="1" max="10000" value="100" required>
+
+<label>Link to Your Page, Post, Group or Channel</label>
+<input type="url" name="task_link" placeholder="https://..." required>
+
+<label>Extra Instructions (Optional)</label>
+<textarea name="instructions" maxlength="1000" placeholder="Tell participants what they need to do..."></textarea>
+
+<div class="price-box">
+<div class="price-row"><span>Price per person</span><strong id="unitPrice">₦0.00</strong></div>
+<div class="price-row"><span>Number of people</span><strong id="people">100</strong></div>
+<div class="price-row total"><span>TOTAL COST</span><strong id="total">₦0.00</strong></div>
+</div>
+
+<div class="notice">The total task cost will be deducted from your Deposit Balance when you publish. Check your task details and link before continuing.</div>
+
+<button type="submit">PUBLISH TASK →</button>
+</form>
+</div>
+</div>
+
+<script>
+const prices={
+instagram_follow:4,instagram_like:5,instagram_comment:7,
+tiktok_follow:8,tiktok_like:5,tiktok_comment:6,
+whatsapp_join:10,telegram_join:8,
+youtube_subscribe:10,youtube_comment:7
+};
+const taskType=document.getElementById("taskType");
+const quantity=document.getElementById("quantity");
+const unitPrice=document.getElementById("unitPrice");
+const people=document.getElementById("people");
+const total=document.getElementById("total");
+
+function calculate(){
+ const price=prices[taskType.value]||0;
+ const count=Math.max(0,Number(quantity.value)||0);
+ unitPrice.textContent="₦"+price.toLocaleString("en-NG",{minimumFractionDigits:2});
+ people.textContent=count.toLocaleString("en-NG");
+ total.textContent="₦"+(price*count).toLocaleString("en-NG",{minimumFractionDigits:2});
+}
+taskType.addEventListener("change",calculate);
+quantity.addEventListener("input",calculate);
+calculate();
+</script>
+</body>
+</html>
