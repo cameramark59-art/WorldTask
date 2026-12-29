@@ -669,7 +669,7 @@ def admin_dashboard():
             FROM withdrawals w
             LEFT JOIN users u ON u.id = w.user_id
             WHERE w.status = 'pending'
-            ORDER BY w.submitted_at DESC
+            ORDER BY w.created_at DESC
         """).fetchall()
 
         users = conn.execute("""
